@@ -1,4 +1,4 @@
-"""Core logic for extracting steering vectors from model activations."""
+"""Core logic for extracting probe vectors from model activations."""
 
 import json
 import torch
