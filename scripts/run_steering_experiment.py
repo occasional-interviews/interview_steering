@@ -5,7 +5,7 @@ import json
 import matplotlib.pyplot as plt
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from arcadia_interview_steering.steering import extract_steering_vector, get_activations, load_dataset
+from interview_steering.steering import extract_steering_vector, get_activations, load_dataset
 
 
 def load_texts(path: str) -> list[str]:
