@@ -5,7 +5,7 @@ import json
 import matplotlib.pyplot as plt
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from interview_probe.probe import extract_steering_vector, get_activations, load_dataset
+from src import extract_steering_vector, get_activations, load_dataset
 
 
 def load_texts(path: str) -> list[str]:
