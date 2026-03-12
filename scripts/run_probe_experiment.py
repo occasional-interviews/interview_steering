@@ -5,7 +5,7 @@ import json
 import matplotlib.pyplot as plt
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from src import extract_steering_vector, get_activations, load_dataset
+from src import extract_probe_vector, get_activations, load_dataset
 
 
 def load_texts(path: str) -> list[str]:
@@ -25,8 +25,8 @@ def main():
     print("Extracting probe vectors from train data...")
     train_data = load_dataset("datasets/caps_dataset.jsonl")
 
-    sv1 = extract_steering_vector(model, tokenizer, train_data, layer)
-    sv2 = extract_steering_vector(model, tokenizer, train_data, layer, existing_vectors=[sv1])
+    pv1 = extract_probe_vector(model, tokenizer, train_data, layer)
+    pv2 = extract_probe_vector(model, tokenizer, train_data, layer, existing_vectors=[pv1])
 
     print("Evaluating on test datasets...")
     test_dir = Path("datasets/test")
@@ -40,8 +40,8 @@ def main():
         lower_act = get_activations(model, tokenizer, lower_texts, layer).float()
         upper_act = get_activations(model, tokenizer, upper_texts, layer).float()
 
-        proj1_diff = (upper_act @ sv1).mean().item() - (lower_act @ sv1).mean().item()
-        proj2_diff = (upper_act @ sv2).mean().item() - (lower_act @ sv2).mean().item()
+        proj1_diff = (upper_act @ pv1).mean().item() - (lower_act @ pv1).mean().item()
+        proj2_diff = (upper_act @ pv2).mean().item() - (lower_act @ pv2).mean().item()
         results[group_dir.name] = [proj1_diff, proj2_diff]
 
     print("Plotting results...")
@@ -50,8 +50,8 @@ def main():
     w = 0.35
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar([i - w/2 for i in x], [results[n][0] for n in names], w, label="SV1", color="steelblue")
-    ax.bar([i + w/2 for i in x], [results[n][1] for n in names], w, label="SV2", color="coral")
+    ax.bar([i - w/2 for i in x], [results[n][0] for n in names], w, label="PV1", color="steelblue")
+    ax.bar([i + w/2 for i in x], [results[n][1] for n in names], w, label="PV2", color="coral")
     ax.set_xticks(x)
     ax.set_xticklabels(names)
     ax.set_ylabel("Projection Difference (uppercase - lowercase)")

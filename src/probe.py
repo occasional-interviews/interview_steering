@@ -40,7 +40,7 @@ def project_to_orthogonal_subspace(
     activations: torch.Tensor,
     existing_vectors: list[torch.Tensor],
 ) -> torch.Tensor:
-    """Project activations to the subspace orthogonal to existing steering vectors."""
+    """Project activations to the subspace orthogonal to existing probe vectors."""
     activations = activations.float()
     for v in existing_vectors:
         v = v.to(activations.device).float()
@@ -50,14 +50,14 @@ def project_to_orthogonal_subspace(
     return activations
 
 
-def extract_steering_vector(
+def extract_probe_vector(
     model: AutoModelForCausalLM,
     tokenizer: AutoTokenizer,
     dataset: list[dict],
     layer: int,
     existing_vectors: list[torch.Tensor] | None = None,
 ) -> torch.Tensor:
-    """Extract a steering vector for a binary classification task."""
+    """Extract a probe vector for a binary classification task."""
     if existing_vectors is None:
         existing_vectors = []
 
@@ -77,7 +77,7 @@ def extract_steering_vector(
 
     mean_0 = activations_0.mean(dim=0)
     mean_1 = activations_1.mean(dim=0)
-    steering_vector = mean_1 - mean_0
+    probe_vector = mean_1 - mean_0
 
-    steering_vector = steering_vector / steering_vector.norm()
-    return steering_vector
+    probe_vector = probe_vector / probe_vector.norm()
+    return probe_vector
